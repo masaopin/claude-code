@@ -337,16 +337,16 @@ export async function stopTeamMemoryWatcher(): Promise<void> {
   if (currentPushPromise) {
     try {
       await currentPushPromise
-    } catch {
-      // Ignore errors during shutdown
+    } catch (error) {
+      logForDebugging(`[team-memory] In-flight push error during shutdown: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
   // Flush pending changes that were debounced but not yet pushed
   if (hasPendingChanges && syncState && pushSuppressedReason === null) {
     try {
       await pushTeamMemory(syncState)
-    } catch {
-      // Best-effort — shutdown may kill this
+    } catch (error) {
+      logForDebugging(`[team-memory] Final push failed during shutdown: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 }

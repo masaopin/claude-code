@@ -445,8 +445,8 @@ export async function gracefulShutdown(
     const cleanupPromise = (async () => {
       try {
         await runCleanupFunctions()
-      } catch {
-        // Silently ignore cleanup errors
+      } catch (error) {
+        logForDebugging(`[shutdown] Cleanup function error: ${error instanceof Error ? error.message : String(error)}`)
       }
     })()
 
@@ -461,8 +461,8 @@ export async function gracefulShutdown(
       }),
     ])
     clearTimeout(cleanupTimeoutId)
-  } catch {
-    // Silently handle timeout and other errors
+  } catch (error) {
+    logForDebugging(`[shutdown] Cleanup timed out or failed: ${error instanceof Error ? error.message : String(error)}`)
     clearTimeout(cleanupTimeoutId)
   }
 
@@ -475,8 +475,8 @@ export async function gracefulShutdown(
       signal: AbortSignal.timeout(sessionEndTimeoutMs),
       timeoutMs: sessionEndTimeoutMs,
     })
-  } catch {
-    // Ignore SessionEnd hook exceptions (including AbortError on timeout)
+  } catch (error) {
+    logForDebugging(`[shutdown] SessionEnd hook error: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   // Log startup perf before analytics shutdown flushes/cancels timers
@@ -506,8 +506,8 @@ export async function gracefulShutdown(
       Promise.all([shutdown1PEventLogging(), shutdownDatadog()]),
       sleep(500),
     ])
-  } catch {
-    // Ignore analytics shutdown errors
+  } catch (error) {
+    logForDebugging(`[shutdown] Analytics shutdown error: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   if (options?.finalMessage) {

@@ -11,6 +11,7 @@ import { Box, Text } from '../../ink.js';
 import { useKeybinding, useKeybindings } from '../../keybindings/useKeybinding.js';
 import { useAppState, useSetAppState } from '../../state/AppState.js';
 import type { PluginError } from '../../types/plugin.js';
+import { logForDebugging } from '../../utils/debug.js'
 import { errorMessage } from '../../utils/errors.js';
 import { clearAllCaches } from '../../utils/plugins/cacheUtils.js';
 import { loadMarketplacesWithGracefulDegradation } from '../../utils/plugins/marketplaceHelpers.js';
@@ -385,7 +386,9 @@ function ErrorsTabContent(t0) {
             failures
           } = await loadMarketplacesWithGracefulDegradation(config);
           setMarketplaceLoadFailures(failures);
-        } catch {}
+        } catch (error) {
+          logForDebugging(`[plugin-settings] Failed to load marketplace config: ${error instanceof Error ? error.message : String(error)}`)
+        }
       })();
     };
     t3 = [];

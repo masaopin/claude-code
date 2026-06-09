@@ -11,7 +11,10 @@ let version = '0.0.0-dev'
 try {
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'))
   version = pkg.version || version
-} catch {}
+} catch (error) {
+  // eslint-disable-next-line no-console -- logForDebugging unavailable at shim load time
+  console.error(`[macro] Failed to read package.json version from ${pkgPath}: ${error instanceof Error ? error.message : String(error)}`)
+}
 
 const MACRO_OBJ = {
   VERSION: version,

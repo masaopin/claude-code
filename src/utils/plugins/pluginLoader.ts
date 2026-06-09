@@ -2239,8 +2239,8 @@ async function loadPluginFromMarketplaceEntry(
           entry.name,
           entry.source,
         )
-      } catch {
-        // Manifest loading failed - will fall back to provided version or git SHA
+      } catch (error) {
+        logForDebugging(`[plugin-loader] Manifest loading failed for ${entry.name}, falling back to version or git SHA: ${error instanceof Error ? error.message : String(error)}`)
       }
 
       // Calculate version with fallback order:

@@ -2577,9 +2577,15 @@ function appendEntryToFile(
   const line = jsonStringify(entry) + '\n'
   try {
     fs.appendFileSync(fullPath, line, { mode: 0o600 })
-  } catch {
-    fs.mkdirSync(dirname(fullPath), { mode: 0o700 })
-    fs.appendFileSync(fullPath, line, { mode: 0o600 })
+  } catch (error) {
+    const code = error instanceof Error && 'code' in error ? (error as NodeJS.ErrnoException).code : undefined
+    if (code === 'ENOENT') {
+      fs.mkdirSync(dirname(fullPath), { mode: 0o700, recursive: true })
+      fs.appendFileSync(fullPath, line, { mode: 0o600 })
+    } else {
+      logForDebugging(`[session-storage] Failed to append entry to ${fullPath}: ${error instanceof Error ? error.message : String(error)}`)
+      throw error
+    }
   }
 }
 

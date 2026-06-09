@@ -615,8 +615,8 @@ async function readLocalTeamMemory(maxEntries: number | null): Promise<{
               }
 
               entries[relPath] = content
-            } catch {
-              // Skip unreadable files
+            } catch (error) {
+              logForDebugging(`[team-memory-sync] Skipping unreadable file ${relPath}: ${error instanceof Error ? error.message : String(error)}`)
             }
           }
         }),
