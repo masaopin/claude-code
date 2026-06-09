@@ -2699,15 +2699,15 @@ async function* executeHooks({
       // Clean up on error
       cleanup?.()
 
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
+      const errMsg =
+        errorMessage(error)
       emitHookResponse({
         hookId,
         hookName,
         hookEvent,
-        output: `Failed to run: ${errorMessage}`,
+        output: `Failed to run: ${errMsg}`,
         stdout: '',
-        stderr: `Failed to run: ${errorMessage}`,
+        stderr: `Failed to run: ${errMsg}`,
         exitCode: 1,
         outcome: 'error',
       })
@@ -2717,7 +2717,7 @@ async function* executeHooks({
           hookName,
           toolUseID,
           hookEvent,
-          stderr: `Failed to run: ${errorMessage}`,
+          stderr: `Failed to run: ${errMsg}`,
           stdout: '',
           exitCode: 1,
           command: hookCommand,
@@ -3134,16 +3134,16 @@ async function executeHooksOutsideREPL({
         } catch (error) {
           cleanup?.()
 
-          const errorMessage =
-            error instanceof Error ? error.message : String(error)
+          const errMsg =
+            errorMessage(error)
           logForDebugging(
-            `${hookName} [callback] failed to run: ${errorMessage}`,
+            `${hookName} [callback] failed to run: ${errMsg}`,
             { level: 'error' },
           )
           return {
             command: 'callback',
             succeeded: false,
-            output: errorMessage,
+            output: errMsg,
             blocked: false,
           }
         }
@@ -3261,16 +3261,16 @@ async function executeHooksOutsideREPL({
             blocked: !!jsonBlocked,
           }
         } catch (error) {
-          const errorMessage =
-            error instanceof Error ? error.message : String(error)
+          const errMsg =
+            errorMessage(error)
           logForDebugging(
-            `${hookName} [${hook.url}] failed to run: ${errorMessage}`,
+            `${hookName} [${hook.url}] failed to run: ${errMsg}`,
             { level: 'error' },
           )
           return {
             command: hook.url,
             succeeded: false,
-            output: errorMessage,
+            output: errMsg,
             blocked: false,
           }
         }
@@ -3360,16 +3360,16 @@ async function executeHooksOutsideREPL({
         // Clean up on error
         cleanup?.()
 
-        const errorMessage =
-          error instanceof Error ? error.message : String(error)
+        const errMsg =
+          errorMessage(error)
         logForDebugging(
-          `${hookName} [${hook.command}] failed to run: ${errorMessage}`,
+          `${hookName} [${hook.command}] failed to run: ${errMsg}`,
           { level: 'error' },
         )
         return {
           command: hook.command,
           succeeded: false,
-          output: errorMessage,
+          output: errMsg,
           blocked: false,
         }
       }

@@ -17,6 +17,7 @@ import {
   type PollRemoteSessionResponse,
   pollRemoteSessionEvents,
 } from '../teleport.js'
+import { errorMessage } from '../errors.js'
 
 const POLL_INTERVAL_MS = 3000
 // pollRemoteSessionEvents doesn't retry. A 30min poll makes ~600 calls;
@@ -230,7 +231,7 @@ export async function pollForApprovedExitPlanMode(
       const transient = isTransientNetworkError(e)
       if (!transient || ++failures >= MAX_CONSECUTIVE_FAILURES) {
         throw new UltraplanPollError(
-          e instanceof Error ? e.message : String(e),
+          errorMessage(e),
           'network_or_unknown',
           scanner.rejectCount,
           { cause: e },
@@ -245,7 +246,7 @@ export async function pollForApprovedExitPlanMode(
       result = scanner.ingest(newEvents)
     } catch (e) {
       throw new UltraplanPollError(
-        e instanceof Error ? e.message : String(e),
+        errorMessage(e),
         'extract_marker_missing',
         scanner.rejectCount,
       )

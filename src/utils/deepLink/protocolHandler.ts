@@ -22,6 +22,7 @@ import { readLastFetchTime } from './banner.js'
 import { parseDeepLink } from './parseDeepLink.js'
 import { MACOS_BUNDLE_ID } from './registerProtocol.js'
 import { launchInTerminal } from './terminalLauncher.js'
+import { errorMessage } from '../errors.js'
 
 /**
  * Handle an incoming deep link URI.
@@ -40,7 +41,7 @@ export async function handleDeepLinkUri(uri: string): Promise<number> {
   try {
     action = parseDeepLink(uri)
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     // biome-ignore lint/suspicious/noConsole: intentional error output
     console.error(`Deep link error: ${message}`)
     return 1

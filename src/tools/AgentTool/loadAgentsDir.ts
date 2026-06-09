@@ -52,6 +52,7 @@ import {
   initializeFromSnapshot,
 } from './agentMemorySnapshot.js'
 import { getBuiltInAgents } from './builtInAgents.js'
+import { errorMessage } from '../../utils/errors.js'
 
 // Type for MCP server specification in agent definitions
 // Can be either a reference to an existing server by name, or an inline definition as { [name]: config }
@@ -377,16 +378,16 @@ export const getAgentDefinitionsWithOverrides = memoize(
         failedFiles: failedFiles.length > 0 ? failedFiles : undefined,
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
-      logForDebugging(`Error loading agent definitions: ${errorMessage}`)
+      const errMsg =
+        errorMessage(error)
+      logForDebugging(`Error loading agent definitions: ${errMsg}`)
       logError(error)
       // Even on error, return the built-in agents
       const builtInAgents = getBuiltInAgents()
       return {
         activeAgents: builtInAgents,
         allAgents: builtInAgents,
-        failedFiles: [{ path: 'unknown', error: errorMessage }],
+        failedFiles: [{ path: 'unknown', error: errMsg }],
       }
     }
   },
@@ -508,8 +509,8 @@ export function parseAgentFromJson(
 
     return agent
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    logForDebugging(`Error parsing agent '${name}' from JSON: ${errorMessage}`)
+    const errMsg = errorMessage(error)
+    logForDebugging(`Error parsing agent '${name}' from JSON: ${errMsg}`)
     logError(error)
     return null
   }
@@ -528,8 +529,8 @@ export function parseAgentsFromJson(
       .map(([name, def]) => parseAgentFromJson(name, def, source))
       .filter((agent): agent is CustomAgentDefinition => agent !== null)
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    logForDebugging(`Error parsing agents from JSON: ${errorMessage}`)
+    const errMsg = errorMessage(error)
+    logForDebugging(`Error parsing agents from JSON: ${errMsg}`)
     logError(error)
     return []
   }
@@ -747,8 +748,8 @@ export function parseAgentFromMarkdown(
     }
     return agentDef
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    logForDebugging(`Error parsing agent from ${filePath}: ${errorMessage}`)
+    const errMsg = errorMessage(error)
+    logForDebugging(`Error parsing agent from ${filePath}: ${errMsg}`)
     logError(error)
     return null
   }

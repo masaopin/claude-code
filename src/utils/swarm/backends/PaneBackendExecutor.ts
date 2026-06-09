@@ -21,6 +21,7 @@ import type {
   TeammateSpawnConfig,
   TeammateSpawnResult,
 } from './types.js'
+import { errorMessage } from '../../errors.js'
 
 /**
  * PaneBackendExecutor adapts a PaneBackend to the TeammateExecutor interface.
@@ -195,15 +196,15 @@ export class PaneBackendExecutor implements TeammateExecutor {
         paneId,
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
+      const errMsg =
+        errorMessage(error)
       logForDebugging(
-        `[PaneBackendExecutor] Failed to spawn ${agentId}: ${errorMessage}`,
+        `[PaneBackendExecutor] Failed to spawn ${agentId}: ${errMsg}`,
       )
       return {
         success: false,
         agentId,
-        error: errorMessage,
+        error: errMsg,
       }
     }
   }

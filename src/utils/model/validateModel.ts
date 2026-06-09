@@ -10,6 +10,7 @@ import {
   AuthenticationError,
 } from '@anthropic-ai/sdk'
 import { getModelStrings } from './modelStrings.js'
+import { errorMessage } from '../errors.js'
 
 // Cache valid models to avoid repeated API calls
 const validModelCache = new Map<string, boolean>()
@@ -130,10 +131,10 @@ function handleValidationError(
   }
 
   // For unknown errors, be safe and reject
-  const errorMessage = error instanceof Error ? error.message : String(error)
+  const errMsg = errorMessage(error)
   return {
     valid: false,
-    error: `Unable to validate model: ${errorMessage}`,
+    error: `Unable to validate model: ${errMsg}`,
   }
 }
 

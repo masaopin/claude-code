@@ -21,6 +21,7 @@ import {
   X402_HEADERS,
   type X402PaymentRecord,
 } from './types.js'
+import { errorMessage } from '../../utils/errors.js'
 
 /** USDC has 6 decimal places */
 const USDC_DECIMALS = 6
@@ -44,7 +45,7 @@ export function parsePaymentRequirement(
     return parsed
   } catch (error) {
     throw new Error(
-      `Invalid x402 payment requirement header: ${error instanceof Error ? error.message : String(error)}`,
+      `Invalid x402 payment requirement header: ${errorMessage(error)}`,
     )
   }
 }

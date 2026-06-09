@@ -33,6 +33,7 @@ import {
   getX402PaymentCount,
   getX402SessionSpentUSD,
 } from '../../services/x402/tracker.js'
+import { errorMessage } from '../../utils/errors.js'
 
 const VALID_NETWORKS: PaymentNetwork[] = [
   'base',
@@ -76,7 +77,7 @@ function handleSetup(args: string): string {
       saveX402Config({ enabled: true })
       return `Wallet imported and enabled.\nAddress: ${address}\n\nFund this address with USDC on ${getX402Config().network} to enable payments.`
     } catch (err) {
-      return `Error importing key: ${err instanceof Error ? err.message : String(err)}`
+      return `Error importing key: ${errorMessage(err)}`
     }
   }
 
@@ -137,7 +138,7 @@ function handleSetLimit(args: string): string {
     setX402MaxPayment(amount)
     return `Max payment per request set to $${amount.toFixed(2)}`
   } catch (err) {
-    return `Error: ${err instanceof Error ? err.message : String(err)}`
+    return `Error: ${errorMessage(err)}`
   }
 }
 
@@ -153,7 +154,7 @@ function handleSetSession(args: string): string {
     setX402MaxSessionSpend(amount)
     return `Max session spend set to $${amount.toFixed(2)}`
   } catch (err) {
-    return `Error: ${err instanceof Error ? err.message : String(err)}`
+    return `Error: ${errorMessage(err)}`
   }
 }
 
