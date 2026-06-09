@@ -9,6 +9,7 @@ import { shouldAllowManagedHooksOnly } from './hooks/hooksConfigSnapshot.js'
 import { executeSessionStartHooks, executeSetupHooks } from './hooks.js'
 import { logError } from './log.js'
 import { loadPluginHooks } from './plugins/loadPluginHooks.js'
+import { errorMessage } from './errors.js'
 
 type SessionStartHooksOptions = {
   sessionId?: string
@@ -83,30 +84,30 @@ export async function processSessionStartHooks(
       logError(enhancedError)
 
       // Provide specific guidance based on error type
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
+      const errMsg =
+        errorMessage(error)
       let userGuidance = ''
 
       if (
-        errorMessage.includes('Failed to clone') ||
-        errorMessage.includes('network') ||
-        errorMessage.includes('ETIMEDOUT') ||
-        errorMessage.includes('ENOTFOUND')
+        errMsg.includes('Failed to clone') ||
+        errMsg.includes('network') ||
+        errMsg.includes('ETIMEDOUT') ||
+        errMsg.includes('ENOTFOUND')
       ) {
         userGuidance =
           'This appears to be a network issue. Check your internet connection and try again.'
       } else if (
-        errorMessage.includes('Permission denied') ||
-        errorMessage.includes('EACCES') ||
-        errorMessage.includes('EPERM')
+        errMsg.includes('Permission denied') ||
+        errMsg.includes('EACCES') ||
+        errMsg.includes('EPERM')
       ) {
         userGuidance =
           'This appears to be a permissions issue. Check file permissions on ~/.claude/plugins/'
       } else if (
-        errorMessage.includes('Invalid') ||
-        errorMessage.includes('parse') ||
-        errorMessage.includes('JSON') ||
-        errorMessage.includes('schema')
+        errMsg.includes('Invalid') ||
+        errMsg.includes('parse') ||
+        errMsg.includes('JSON') ||
+        errMsg.includes('schema')
       ) {
         userGuidance =
           'This appears to be a configuration issue. Check your plugin settings in .claude/settings.json'
@@ -117,7 +118,7 @@ export async function processSessionStartHooks(
 
       logForDebugging(
         `Warning: Failed to load plugin hooks. SessionStart hooks from plugins will not execute. ` +
-          `Error: ${errorMessage}. ${userGuidance}`,
+          `Error: ${errMsg}. ${userGuidance}`,
         { level: 'warn' },
       )
 
@@ -191,10 +192,10 @@ export async function processSetupHooks(
     try {
       await loadPluginHooks()
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
+      const errMsg =
+        errorMessage(error)
       logForDebugging(
-        `Warning: Failed to load plugin hooks. Setup hooks from plugins will not execute. Error: ${errorMessage}`,
+        `Warning: Failed to load plugin hooks. Setup hooks from plugins will not execute. Error: ${errMsg}`,
         { level: 'warn' },
       )
     }

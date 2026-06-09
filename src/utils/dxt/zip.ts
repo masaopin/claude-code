@@ -1,6 +1,6 @@
 import { isAbsolute, normalize } from 'path'
 import { logForDebugging } from '../debug.js'
-import { isENOENT } from '../errors.js'
+import { isENOENT, errorMessage } from '../errors.js'
 import { getFsImplementation } from '../fsOperations.js'
 import { containsPathTraversal } from '../path.js'
 
@@ -220,8 +220,8 @@ export async function readAndUnzipFile(
     if (isENOENT(error)) {
       throw error
     }
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    throw new Error(`Failed to read or unzip file: ${errorMessage}`)
+    const errMsg = errorMessage(error)
+    throw new Error(`Failed to read or unzip file: ${errMsg}`)
   }
 }
 

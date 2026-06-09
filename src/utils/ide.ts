@@ -610,11 +610,11 @@ export async function maybeInstallIDEExtension(
   } catch (error) {
     logEvent('tengu_ext_install_error', {})
     // Handle installation errors
-    const errorMessage = error instanceof Error ? error.message : String(error)
+    const errMsg = errorMessage(error)
     logError(error as Error)
     return {
       installed: false,
-      error: errorMessage,
+      error: errMsg,
       installedVersion: null,
       ideType: ideType,
     }

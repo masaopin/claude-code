@@ -7,6 +7,7 @@ import type { Command } from '../types/command.js'
 import { logForDebugging } from '../utils/debug.js'
 import { getBundledSkillsRoot } from '../utils/permissions/filesystem.js'
 import type { HooksSettings } from '../utils/settings/types.js'
+import { errorMessage } from '../utils/errors.js'
 
 /**
  * Definition for a bundled skill that ships with the CLI.
@@ -138,7 +139,7 @@ async function extractBundledSkillFiles(
     return dir
   } catch (e) {
     logForDebugging(
-      `Failed to extract bundled skill '${skillName}' to ${dir}: ${e instanceof Error ? e.message : String(e)}`,
+      `Failed to extract bundled skill '${skillName}' to ${dir}: ${errorMessage(e)}`,
     )
     return null
   }

@@ -2566,11 +2566,11 @@ export async function refreshMarketplace(
 
     logForDebugging(`Successfully refreshed marketplace: ${name}`)
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    logForDebugging(`Failed to refresh marketplace ${name}: ${errorMessage}`, {
+    const errMsg = errorMessage(error)
+    logForDebugging(`Failed to refresh marketplace ${name}: ${errMsg}`, {
       level: 'error',
     })
-    throw new Error(`Failed to refresh marketplace '${name}': ${errorMessage}`)
+    throw new Error(`Failed to refresh marketplace '${name}': ${errMsg}`)
   }
 }
 

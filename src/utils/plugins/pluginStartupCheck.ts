@@ -25,6 +25,7 @@ import {
   registerPluginInstallation,
 } from './pluginInstallationHelpers.js'
 import { isLocalPluginSource, type PluginScope } from './schemas.js'
+import { errorMessage } from '../errors.js'
 
 /**
  * Checks for enabled plugins across all settings sources, including --add-dir.
@@ -324,9 +325,9 @@ export async function installSelectedPlugins(
       updatedEnabledPlugins[pluginId] = true
       installed.push(pluginId)
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error)
-      failed.push({ name: pluginId, error: errorMessage })
+      const errMsg =
+        errorMessage(error)
+      failed.push({ name: pluginId, error: errMsg })
       logError(error)
     }
   }

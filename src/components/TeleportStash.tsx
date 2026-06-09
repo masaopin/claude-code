@@ -7,6 +7,7 @@ import { getFileStatus, stashToCleanState } from '../utils/git.js';
 import { Select } from './CustomSelect/index.js';
 import { Dialog } from './design-system/Dialog.js';
 import { Spinner } from './Spinner.js';
+import { errorMessage } from '../utils/errors.js'
 type TeleportStashProps = {
   onStashAndContinue: () => void;
   onCancel: () => void;
@@ -28,8 +29,8 @@ export function TeleportStash({
         const fileStatus = await getFileStatus();
         setGitFileStatus(fileStatus);
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
-        logForDebugging(`Error getting changed files: ${errorMessage}`, {
+        const errMsg = errorMessage(err);
+        logForDebugging(`Error getting changed files: ${errMsg}`, {
           level: 'error'
         });
         setError('Failed to get changed files');
