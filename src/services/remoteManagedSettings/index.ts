@@ -181,8 +181,8 @@ function getRemoteSettingsAuthHeaders(): {
         },
       }
     }
-  } catch {
-    // No API key available - continue to check OAuth
+  } catch (error) {
+    logForDebugging(`[remote-settings] API key fetch failed, falling back to OAuth: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   // Fall back to OAuth tokens (for Claude.ai users)
@@ -489,15 +489,15 @@ async function fetchAndLoadRemoteManagedSettings(): Promise<SettingsJson | null>
       }
     }
     return newSettings
-  } catch {
+  } catch (error) {
     // On any error, use stale file if available (graceful degradation)
     if (cachedSettings) {
-      logForDebugging('Remote settings: Using stale cache after error')
+      logForDebugging(`Remote settings: Using stale cache after error: ${error instanceof Error ? error.message : String(error)}`)
       setSessionCache(cachedSettings)
       return cachedSettings
     }
 
-    // No cache available - fail open, continue without remote settings
+    logForDebugging(`Remote settings: No cache available, continuing without remote settings: ${error instanceof Error ? error.message : String(error)}`)
     return null
   }
 }
@@ -600,8 +600,8 @@ async function pollRemoteSettings(): Promise<void> {
       logForDebugging('Remote settings: Changed during background poll')
       settingsChangeDetector.notifyChange('policySettings')
     }
-  } catch {
-    // Don't fail closed for background polling - just continue
+  } catch (error) {
+    logForDebugging(`[remote-settings] Background poll failed: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
 

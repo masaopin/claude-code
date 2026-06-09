@@ -9,6 +9,7 @@ import { findToolByName, type Tools, type ToolUseContext } from '../../Tool.js'
 import { BASH_TOOL_NAME } from '../../tools/BashTool/toolName.js'
 import type { AssistantMessage, Message } from '../../types/message.js'
 import { createChildAbortController } from '../../utils/abortController.js'
+import { logForDebugging } from '../../utils/debug.js'
 import { runToolUse } from './toolExecution.js'
 
 type MessageUpdate = {
@@ -106,7 +107,8 @@ export class StreamingToolExecutor {
       ? (() => {
           try {
             return Boolean(toolDefinition.isConcurrencySafe(parsedInput.data))
-          } catch {
+          } catch (error) {
+            logForDebugging(`[tool-executor] isConcurrencySafe() threw for ${block.name}: ${error instanceof Error ? error.message : String(error)}`)
             return false
           }
         })()
@@ -235,7 +237,8 @@ export class StreamingToolExecutor {
     if (!definition?.interruptBehavior) return 'block'
     try {
       return definition.interruptBehavior()
-    } catch {
+    } catch (error) {
+      logForDebugging(`[tool-executor] interruptBehavior() threw for ${tool.block.name}: ${error instanceof Error ? error.message : String(error)}`)
       return 'block'
     }
   }

@@ -90,8 +90,8 @@ export function startMdmSettingsLoad(): void {
           key_count: Object.keys(mdm.settings).length,
           error_count: mdm.errors.length,
         })
-      } catch {
-        // Diagnostic logging is best-effort
+      } catch (error) {
+        logForDebugging(`[mdm] Diagnostic logging failed: ${error instanceof Error ? error.message : String(error)}`)
       }
     }
   })()

@@ -92,11 +92,14 @@ function getLogWriter(path: string): JsonlWriter {
         try {
           // Happy-path: directory already exists
           getFsImplementation().appendFileSync(path, content)
-        } catch {
-          // If any error occurs, assume it was due to missing directory
-          getFsImplementation().mkdirSync(dir)
-          // Retry appending
-          getFsImplementation().appendFileSync(path, content)
+        } catch (error) {
+          const code = error instanceof Error && 'code' in error ? (error as NodeJS.ErrnoException).code : undefined
+          if (code === 'ENOENT') {
+            getFsImplementation().mkdirSync(dir, { recursive: true })
+            getFsImplementation().appendFileSync(path, content)
+          } else {
+            logForDebugging(`[error-log-sink] Failed to write to ${path}: ${error instanceof Error ? error.message : String(error)}`)
+          }
         }
       },
       flushIntervalMs: 1000,

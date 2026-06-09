@@ -144,8 +144,8 @@ function spawnCaffeinate(): void {
     })
 
     logForDebugging('Started caffeinate to prevent sleep')
-  } catch {
-    // Silently fail - caffeinate not available or spawn failed
+  } catch (error) {
+    logForDebugging(`[prevent-sleep] caffeinate not available or spawn failed: ${error instanceof Error ? error.message : String(error)}`)
     caffeinateProcess = null
   }
 }
