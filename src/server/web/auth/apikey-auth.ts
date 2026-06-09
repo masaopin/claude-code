@@ -93,7 +93,8 @@ export class ApiKeyAdapter implements AuthAdapter {
         this.store.setCookie(res as unknown as import("http").ServerResponse, sessionId);
 
         const next = (req.query as Record<string, string>)?.next;
-        res.redirect(next && next.startsWith("/") ? next : "/");
+        const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+        res.redirect(safeNext);
       },
     );
 

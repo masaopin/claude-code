@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import type { IncomingMessage } from "http";
 import type { Application, Request, Response, NextFunction } from "express";
 import type { AuthAdapter, AuthUser, AuthenticatedRequest } from "./adapter.js";
@@ -31,7 +32,9 @@ export class TokenAuthAdapter implements AuthAdapter {
     if (!this.token) {
       return { id: "default", isAdmin: true };
     }
-    if (this.extractToken(req) === this.token) {
+    const provided = this.extractToken(req);
+    if (provided && provided.length === this.token.length &&
+        timingSafeEqual(Buffer.from(provided), Buffer.from(this.token))) {
       return {
         id: "default",
         isAdmin: this.adminUsers.size === 0 || this.adminUsers.has("default"),

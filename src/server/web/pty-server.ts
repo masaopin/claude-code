@@ -49,6 +49,15 @@ switch (AUTH_PROVIDER) {
 // ── Express app ───────────────────────────────────────────────────────────────
 
 const app = express();
+
+// Security headers
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -104,12 +113,7 @@ const sessionManager = new SessionManager(
 // ── HTTP routes ───────────────────────────────────────────────────────────────
 
 app.get("/health", (_req, res) => {
-  res.json({
-    status: "ok",
-    activeSessions: sessionManager.activeCount,
-    maxSessions: MAX_SESSIONS,
-    authProvider: AUTH_PROVIDER,
-  });
+  res.json({ status: "ok" });
 });
 
 /**
