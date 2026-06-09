@@ -171,14 +171,16 @@ export class SessionStore {
   setCookie(res: ServerResponse, sessionId: string): void {
     const signed = this.sign(sessionId);
     const maxAge = Math.floor(SESSION_TTL_MS / 1000);
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     res.setHeader("Set-Cookie", [
-      `${COOKIE_NAME}=${encodeURIComponent(signed)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`,
+      `${COOKIE_NAME}=${encodeURIComponent(signed)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`,
     ]);
   }
 
   clearCookie(res: ServerResponse): void {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     res.setHeader("Set-Cookie", [
-      `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`,
+      `${COOKIE_NAME}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`,
     ]);
   }
 

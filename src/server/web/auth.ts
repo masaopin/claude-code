@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import type { IncomingMessage } from "http";
 
 /**
@@ -12,7 +13,10 @@ export function validateAuthToken(req: IncomingMessage): boolean {
 
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const token = url.searchParams.get("token");
-  return token === authToken;
+  if (!token || token.length !== authToken.length) {
+    return false;
+  }
+  return timingSafeEqual(Buffer.from(token), Buffer.from(authToken));
 }
 
 /**

@@ -143,8 +143,9 @@ export class OAuthAdapter implements AuthAdapter {
         authUrl.searchParams.set("state", state);
 
         // Store state in a short-lived cookie for CSRF validation
+        const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
         res.setHeader("Set-Cookie", [
-          `oauth_state=${state}; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=600`,
+          `oauth_state=${state}; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=600${secure}`,
         ]);
         res.redirect(authUrl.toString());
       } catch (err) {
@@ -176,8 +177,9 @@ export class OAuthAdapter implements AuthAdapter {
       }
       this.pendingStates.delete(state);
       // Clear state cookie
+      const secureCb = process.env.NODE_ENV === "production" ? "; Secure" : "";
       res.setHeader("Set-Cookie", [
-        `oauth_state=; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=0`,
+        `oauth_state=; HttpOnly; SameSite=Lax; Path=/auth; Max-Age=0${secureCb}`,
       ]);
 
       try {
